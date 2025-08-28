@@ -151,9 +151,22 @@ func main() {
 	startAPIServer()
 }
 
+func enableCORS(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		next.ServeHTTP(w, r)
+	}
+}
+
 func startAPIServer() {
-	http.HandleFunc("/api/v1/stats", statsHandler)
-	http.HandleFunc("/api/v1/summary/", summaryHandler)
+	http.HandleFunc("/api/v1/stats", enableCORS(statsHandler))
+	http.HandleFunc("/api/v1/summary/", enableCORS(summaryHandler))
 	apiPort := os.Getenv("API_PORT")
 	if apiPort == "" {
 		apiPort = "8080"
