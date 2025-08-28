@@ -1,0 +1,21 @@
+[Unit]
+Description=Tracker Stats Monitor Service
+After=network.target
+
+[Service]
+User=tracker-monitor
+Group=tracker-monitor
+
+WorkingDirectory=/opt/tracker-monitor
+ExecStart=/opt/tracker-monitor/tracker-monitor
+Restart=always
+RestartSec=3
+
+StandardOutput=journal
+StandardError=journal
+
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
